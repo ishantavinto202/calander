@@ -7,7 +7,7 @@ import { navigationItems } from "@/config/navigation";
 
 export function Sidebar() {
   return (
-    <aside className="bg-card fixed inset-y-0 left-0 hidden w-64 border-r px-4 py-6 md:flex md:flex-col">
+    <aside className="bg-background fixed inset-y-0 left-0 hidden w-64 flex-col gap-2 overflow-y-auto border-r px-4 py-6 md:flex">
       <Link
         href="/today"
         className="focus-visible:ring-completion-ring mb-8 flex items-center gap-3 rounded-lg px-3 outline-none focus-visible:ring-2"

@@ -1,0 +1,386 @@
+"use client";
+
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { dateLocale, type Preferences } from "@/features/settings/preferences";
+import {
+  addDays,
+  dateKey,
+  moveDate,
+  visibleDates,
+  type CalendarView,
+} from "./dates";
+
+const weekdays = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+const fullDate = (date: Date) =>
+  date.toLocaleDateString("en-US", { dateStyle: "full" });
+
+function subscribeToDayChange(update: () => void) {
+  const timer = setInterval(update, 60_000);
+  window.addEventListener("focus", update);
+  return () => {
+    clearInterval(timer);
+    window.removeEventListener("focus", update);
+  };
+}
+
+export function Calendar({ preferences }: { preferences: Preferences }) {
+  const todayKey = useSyncExternalStore(
+    subscribeToDayChange,
+    () => dateKey(new Date(), preferences.timezone),
+    () => "",
+  );
+  const [selection, setSelection] = useState<Date | null>(null);
+  const [view, setView] = useState<CalendarView>("month");
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const focusDate = useRef(false);
+  const selectedKey = selection ? dateKey(selection) : todayKey;
+
+  useEffect(() => {
+    if (focusDate.current) {
+      calendarRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-date="${selectedKey}"]`)
+        ?.focus();
+      focusDate.current = false;
+    }
+  }, [selectedKey, view]);
+
+  if (!todayKey)
+    return (
+      <p role="status" className="text-secondary p-6">
+        Loading calendar…
+      </p>
+    );
+
+  const today = new Date(`${todayKey}T12:00:00`);
+  const selected = selection ?? today;
+  const dates = visibleDates(selected, view, preferences.weekStartsOn);
+  const monthTitle = selected.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const title =
+    view === "day"
+      ? selected.toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })
+      : view === "week"
+        ? `${dates[0].toLocaleDateString("en-US", { month: "short", day: "numeric", ...(dates[0].getFullYear() !== dates[6].getFullYear() ? { year: "numeric" } : {}) })} – ${dates[6].toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+        : monthTitle;
+
+  function handleDateKey(event: KeyboardEvent<HTMLButtonElement>, date: Date) {
+    let next: Date;
+    switch (event.key) {
+      case "ArrowLeft":
+        next = addDays(date, -1);
+        break;
+      case "ArrowRight":
+        next = addDays(date, 1);
+        break;
+      case "ArrowUp":
+        next = addDays(date, -7);
+        break;
+      case "ArrowDown":
+        next = addDays(date, 7);
+        break;
+      case "Home":
+        next = addDays(
+          date,
+          -(date.getDay() - preferences.weekStartsOn + 7) % 7,
+        );
+        break;
+      case "End":
+        next = addDays(
+          date,
+          6 - ((date.getDay() - preferences.weekStartsOn + 7) % 7),
+        );
+        break;
+      case "PageUp":
+        next = moveDate(date, -1, view);
+        break;
+      case "PageDown":
+        next = moveDate(date, 1, view);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    focusDate.current = true;
+    setSelection(next);
+  }
+
+  function dateButton(date: Date, monthCell = false) {
+    const key = dateKey(date);
+    const isToday = key === todayKey;
+    const isSelected = key === selectedKey;
+    return (
+      <button
+        type="button"
+        data-date={key}
+        tabIndex={isSelected ? 0 : -1}
+        aria-label={`${fullDate(date)}${isToday ? ", today" : ""}`}
+        aria-current={isToday ? "date" : undefined}
+        aria-pressed={isSelected}
+        onClick={() => setSelection(date)}
+        onDoubleClick={() => {
+          setSelection(date);
+          setView("day");
+        }}
+        onKeyDown={(event) => handleDateKey(event, date)}
+        className={cn(
+          "focus-visible:ring-completion-ring hover:bg-elevated flex w-full flex-col items-center gap-1 p-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset sm:p-2",
+          monthCell && "min-h-20 items-start sm:min-h-28",
+          isSelected && "bg-elevated",
+          date.getMonth() !== selected.getMonth() &&
+            view === "month" &&
+            "text-muted",
+        )}
+      >
+        {!monthCell && (
+          <span className="text-secondary text-xs tracking-wider uppercase">
+            {weekdays[date.getDay()].slice(0, 3)}
+          </span>
+        )}
+        <span
+          className={cn(
+            "grid size-8 place-items-center rounded-full",
+            !monthCell && "size-10 text-xl",
+            isToday &&
+              "bg-calendar-accent text-calendar-on-accent font-semibold",
+            isSelected && !isToday && "ring-calendar-accent ring-1",
+          )}
+        >
+          {date.getDate()}
+        </span>
+        {monthCell && date.getDate() === 1 && (
+          <span className="text-muted text-[10px] sm:text-xs">
+            {date.toLocaleDateString("en-US", { month: "short" })}
+          </span>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <section aria-label="Calendar" className="space-y-5">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="bg-elevated text-calendar-accent grid size-11 place-items-center rounded-xl">
+            <CalendarDays className="size-6" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
+            <p className="text-secondary text-sm">
+              Make room for what matters.
+            </p>
+          </div>
+        </div>
+        <ThemeToggle />
+      </header>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="ghost"
+          className="bg-card border"
+          onClick={() => setSelection(null)}
+        >
+          Today
+        </Button>
+        <div className="flex items-center">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Previous ${view}`}
+            onClick={() => setSelection(moveDate(selected, -1, view))}
+          >
+            <ChevronLeft className="size-5" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Next ${view}`}
+            onClick={() => setSelection(moveDate(selected, 1, view))}
+          >
+            <ChevronRight className="size-5" aria-hidden="true" />
+          </Button>
+        </div>
+        <h2
+          aria-live="polite"
+          aria-atomic="true"
+          className="order-first w-full text-xl font-medium sm:order-none sm:w-auto"
+        >
+          {title}
+        </h2>
+        <label className="ml-auto">
+          <span className="sr-only">Calendar view</span>
+          <select
+            value={view}
+            onChange={(event) => setView(event.target.value as CalendarView)}
+            className="bg-card focus-visible:ring-completion-ring h-10 rounded-lg border px-3 text-sm outline-none focus-visible:ring-2"
+          >
+            <option value="month">Month</option>
+            <option value="week">Week</option>
+            <option value="day">Day</option>
+          </select>
+        </label>
+      </div>
+
+      <div
+        ref={calendarRef}
+        className="bg-card overflow-hidden rounded-2xl border shadow-sm"
+      >
+        {view === "month" ? (
+          <div
+            role="group"
+            aria-label={monthTitle}
+            aria-describedby="calendar-keyboard-help"
+          >
+            <div className="grid grid-cols-7 border-b">
+              {Array.from(
+                { length: 7 },
+                (_, i) => weekdays[(i + preferences.weekStartsOn) % 7],
+              ).map((day) => (
+                <div
+                  key={day}
+                  className="text-secondary py-3 text-center text-[11px] font-medium tracking-wider uppercase"
+                >
+                  <abbr title={day} className="no-underline">
+                    {day.slice(0, 3)}
+                  </abbr>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {dates.map((date) => (
+                <div
+                  key={dateKey(date)}
+                  className="border-r border-b [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0"
+                >
+                  {dateButton(date, true)}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div
+            className="max-h-[65dvh] overflow-auto"
+            tabIndex={0}
+            role="region"
+            aria-label={`${view === "week" ? "Weekly" : "Daily"} time grid`}
+            aria-describedby="calendar-keyboard-help"
+          >
+            <div className={cn("relative", view === "week" && "min-w-[560px]")}>
+              <div
+                className="bg-card sticky top-0 z-10 grid border-b"
+                style={{
+                  gridTemplateColumns: `3.5rem repeat(${dates.length}, minmax(0, 1fr))`,
+                }}
+              >
+                <div aria-hidden="true" />
+                {dates.map((date) => (
+                  <div key={dateKey(date)} className="border-l">
+                    {dateButton(date)}
+                  </div>
+                ))}
+              </div>
+              <div
+                className="grid border-b"
+                style={{
+                  gridTemplateColumns: `3.5rem repeat(${dates.length}, minmax(0, 1fr))`,
+                }}
+              >
+                <span className="text-muted p-2 text-[10px]">All day</span>
+                {dates.map((date) => (
+                  <div key={dateKey(date)} className="border-l" />
+                ))}
+              </div>
+              {Array.from({ length: 24 }, (_, hour) => (
+                <div
+                  key={hour}
+                  className="grid min-h-14"
+                  style={{
+                    gridTemplateColumns: `3.5rem repeat(${dates.length}, minmax(0, 1fr))`,
+                  }}
+                >
+                  <span className="text-muted pt-1 pr-2 text-right text-[10px] tabular-nums">
+                    {preferences.timeFormat === "24"
+                      ? `${String(hour).padStart(2, "0")}:00`
+                      : hour === 0
+                        ? "12 AM"
+                        : hour < 12
+                          ? `${hour} AM`
+                          : hour === 12
+                            ? "12 PM"
+                            : `${hour - 12} PM`}
+                  </span>
+                  {dates.map((date) => (
+                    <div
+                      key={dateKey(date)}
+                      className={cn(
+                        "border-t border-l",
+                        dateKey(date) === todayKey && "bg-calendar-accent/5",
+                      )}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p className="text-secondary" aria-live="polite">
+          {weekdays[selected.getDay()]},{" "}
+          {selected.toLocaleDateString(dateLocale(preferences.dateFormat), {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          })}
+        </p>
+        {view !== "day" && (
+          <Button
+            variant="ghost"
+            className="border"
+            onClick={() => setView("day")}
+          >
+            View selected day
+          </Button>
+        )}
+      </div>
+      <div className="bg-card rounded-xl border px-4 py-3">
+        <p className="text-sm font-medium">Your calendar starts here</p>
+        <p className="text-secondary mt-1 text-sm">
+          Medication, workouts, finances, and custom activities will appear here
+          once tracking is available.
+        </p>
+      </div>
+      <p id="calendar-keyboard-help" className="text-muted text-xs leading-5">
+        On a date: use arrow keys to move, Home / End for the week’s edges, and
+        Page Up / Down for the previous or next {view}.
+        {view !== "day" && " Choose “View selected day” to open a date."}{" "}
+        Timezone: {preferences.timezone}.
+      </p>
+    </section>
+  );
+}

@@ -3,16 +3,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --page: #f4f5ef;
+  --page: #f6f8fa;
   --card: #ffffff;
-  --elevated: #fafbf7;
+  --elevated: #edf1f5;
   --foreground: #1b1b1b;
   --secondary: #60645b;
-  --muted: #858585;
-  --border: #d9ddd2;
-  --medication-complete: #99aa38;
+  --muted: #626b76;
+  --border: #dce1e7;
+  --calendar-accent: #185abc;
+  --calendar-on-accent: #ffffff;
+  --medication-complete: #52651b;
   --medication-gym-complete: #14591d;
-  --completion-ring: #3fa34d;
+  --completion-ring: #185abc;
   --partial: #d6a72c;
   --pending: #6b7280;
   --missed: #c63c32;
@@ -21,13 +23,18 @@
 }
 
 .dark {
-  --page: #1b1b1b;
-  --card: #242424;
-  --elevated: #2a2a2a;
-  --foreground: #e9e9e9;
-  --secondary: #b8b8b8;
-  --muted: #858585;
-  --border: #393939;
+  --page: #17191c;
+  --card: #202327;
+  --elevated: #2b3036;
+  --foreground: #edf0f4;
+  --secondary: #bcc3cc;
+  --muted: #a2abb7;
+  --border: #3b414a;
+  --calendar-accent: #a8c7fa;
+  --calendar-on-accent: #102c54;
+  --completion-ring: #a8c7fa;
+  --medication-complete: #bfce76;
+  --missed: #ff9b91;
 }
 
 @theme inline {
@@ -38,6 +45,8 @@
   --color-secondary: var(--secondary);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-calendar-accent: var(--calendar-accent);
+  --color-calendar-on-accent: var(--calendar-on-accent);
   --color-medication-complete: var(--medication-complete);
   --color-medication-gym-complete: var(--medication-gym-complete);
   --color-completion-ring: var(--completion-ring);
