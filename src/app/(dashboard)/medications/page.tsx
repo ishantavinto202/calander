@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { TrackerLibraryPage } from "@/features/trackers/library-page";
 
 export default function MedicationsPage() {
-  return (
-    <PlaceholderPage
-      title="Medications"
-      description="Manage scheduled doses and adherence."
-    />
-  );
+  return <TrackerLibraryPage kind="medication" />;
 }

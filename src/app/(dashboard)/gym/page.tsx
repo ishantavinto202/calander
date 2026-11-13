@@ -1,10 +1,5 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { TrackerLibraryPage } from "@/features/trackers/library-page";
 
 export default function GymPage() {
-  return (
-    <PlaceholderPage
-      title="Gym"
-      description="Keep a consistent record of gym attendance."
-    />
-  );
+  return <TrackerLibraryPage kind="gym" />;
 }
