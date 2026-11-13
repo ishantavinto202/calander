@@ -19,5 +19,7 @@ export const requireUser = cache(async () => {
     redirect("/login");
   }
 
+  if (!user.emailVerified) redirect("/verify-email");
+
   return user;
 });

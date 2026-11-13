@@ -8,6 +8,20 @@
       "when": 1785494907455,
       "tag": "0000_calm_wendell_vaughn",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1786971014482,
+      "tag": "0001_brave_spiral",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789280185362,
+      "tag": "0002_minor_maddog",
+      "breakpoints": true
     }
   ]
 }
