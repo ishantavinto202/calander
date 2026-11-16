@@ -9,9 +9,11 @@ import {
 } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DayCell } from "@/features/calendar-items/day-cell";
+import { DayDrawer } from "@/features/calendar-items/day-drawer";
+import { useDayItems } from "@/features/calendar-items/use-day-items";
 import { dateLocale, type Preferences } from "@/features/settings/preferences";
 import {
   addDays,
@@ -50,9 +52,19 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
   );
   const [selection, setSelection] = useState<Date | null>(null);
   const [view, setView] = useState<CalendarView>("month");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const focusDate = useRef(false);
   const selectedKey = selection ? dateKey(selection) : todayKey;
+  const rangeBase =
+    selection ?? (todayKey ? new Date(`${todayKey}T12:00:00`) : null);
+  const range = rangeBase
+    ? visibleDates(rangeBase, view, preferences.weekStartsOn)
+    : [];
+  const dayItems = useDayItems(
+    range.length ? dateKey(range[0]) : "",
+    range.length ? dateKey(range[range.length - 1]) : "",
+  );
 
   useEffect(() => {
     if (focusDate.current) {
@@ -63,6 +75,11 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
     }
   }, [selectedKey, view]);
 
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    focusDate.current = true;
+  };
+
   if (!todayKey)
     return (
       <p role="status" className="text-secondary p-6">
@@ -72,7 +89,12 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
 
   const today = new Date(`${todayKey}T12:00:00`);
   const selected = selection ?? today;
-  const dates = visibleDates(selected, view, preferences.weekStartsOn);
+  const allDates = visibleDates(selected, view, preferences.weekStartsOn);
+  const dates =
+    view === "month" && allDates[35].getMonth() !== selected.getMonth()
+      ? allDates.slice(0, 35)
+      : allDates;
+  const monthRows = dates.length / 7;
   const monthTitle = selected.toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -141,7 +163,10 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
         aria-label={`${fullDate(date)}${isToday ? ", today" : ""}`}
         aria-current={isToday ? "date" : undefined}
         aria-pressed={isSelected}
-        onClick={() => setSelection(date)}
+        onClick={() => {
+          setSelection(date);
+          if (monthCell) setDrawerOpen(true);
+        }}
         onDoubleClick={() => {
           setSelection(date);
           setView("day");
@@ -149,7 +174,7 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
         onKeyDown={(event) => handleDateKey(event, date)}
         className={cn(
           "focus-visible:ring-completion-ring hover:bg-elevated flex w-full flex-col items-center gap-1 p-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset sm:p-2",
-          monthCell && "min-h-20 items-start sm:min-h-28",
+          monthCell && "flex-row items-center gap-1 px-1 py-0.5 sm:p-1",
           isSelected && "bg-elevated",
           date.getMonth() !== selected.getMonth() &&
             view === "month" &&
@@ -163,7 +188,7 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
         )}
         <span
           className={cn(
-            "grid size-8 place-items-center rounded-full",
+            "grid size-6 place-items-center rounded-full text-xs",
             !monthCell && "size-10 text-xl",
             isToday &&
               "bg-calendar-accent text-calendar-on-accent font-semibold",
@@ -195,7 +220,6 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
             </p>
           </div>
         </div>
-        <ThemeToggle />
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -270,80 +294,97 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
                 </div>
               ))}
             </div>
-            <div className="grid grid-cols-7">
-              {dates.map((date) => (
-                <div
-                  key={dateKey(date)}
-                  className="border-r border-b [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0"
-                >
-                  {dateButton(date, true)}
-                </div>
-              ))}
+            <div
+              className="grid grid-cols-7"
+              style={{
+                height: `max(${monthRows * 8}rem, calc(100dvh - 15rem))`,
+                gridTemplateRows: `repeat(${monthRows}, minmax(0, 1fr))`,
+              }}
+            >
+              {dates.map((date) => {
+                const key = dateKey(date);
+                return (
+                  <DayCell
+                    key={key}
+                    date={key}
+                    header={dateButton(date, true)}
+                    items={dayItems.items.filter((item) => item.date === key)}
+                    api={dayItems}
+                    className={cn(
+                      "group/cell min-w-0 border-r border-b [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0",
+                      key === todayKey && "bg-calendar-accent/5",
+                    )}
+                  />
+                );
+              })}
             </div>
           </div>
         ) : (
           <div
-            className="max-h-[65dvh] overflow-auto"
-            tabIndex={0}
-            role="region"
-            aria-label={`${view === "week" ? "Weekly" : "Daily"} time grid`}
+            role="group"
+            aria-label={`${view === "week" ? "Weekly" : "Daily"} checklists`}
             aria-describedby="calendar-keyboard-help"
+            className="overflow-x-auto"
           >
-            <div className={cn("relative", view === "week" && "min-w-[560px]")}>
+            <div className={cn(view === "week" && "min-w-[640px]")}>
               <div
-                className="bg-card sticky top-0 z-10 grid border-b"
+                className="grid border-b"
                 style={{
-                  gridTemplateColumns: `3.5rem repeat(${dates.length}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `repeat(${dates.length}, minmax(0, 1fr))`,
                 }}
               >
-                <div aria-hidden="true" />
                 {dates.map((date) => (
-                  <div key={dateKey(date)} className="border-l">
+                  <div
+                    key={dateKey(date)}
+                    className="border-l first:border-l-0"
+                  >
                     {dateButton(date)}
                   </div>
                 ))}
               </div>
               <div
-                className="grid border-b"
+                className="grid"
                 style={{
-                  gridTemplateColumns: `3.5rem repeat(${dates.length}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `repeat(${dates.length}, minmax(0, 1fr))`,
+                  height: "max(24rem, calc(100dvh - 21rem))",
                 }}
               >
-                <span className="text-muted p-2 text-[10px]">All day</span>
-                {dates.map((date) => (
-                  <div key={dateKey(date)} className="border-l" />
-                ))}
-              </div>
-              {Array.from({ length: 24 }, (_, hour) => (
-                <div
-                  key={hour}
-                  className="grid min-h-14"
-                  style={{
-                    gridTemplateColumns: `3.5rem repeat(${dates.length}, minmax(0, 1fr))`,
-                  }}
-                >
-                  <span className="text-muted pt-1 pr-2 text-right text-[10px] tabular-nums">
-                    {preferences.timeFormat === "24"
-                      ? `${String(hour).padStart(2, "0")}:00`
-                      : hour === 0
-                        ? "12 AM"
-                        : hour < 12
-                          ? `${hour} AM`
-                          : hour === 12
-                            ? "12 PM"
-                            : `${hour - 12} PM`}
-                  </span>
-                  {dates.map((date) => (
-                    <div
-                      key={dateKey(date)}
+                {dates.map((date) => {
+                  const key = dateKey(date);
+                  const dayList = dayItems.items
+                    .filter((item) => item.date === key)
+                    .sort((a, b) => a.position - b.position);
+                  const done = dayList.filter(
+                    (item) => item.isCompleted,
+                  ).length;
+                  return (
+                    <DayCell
+                      key={key}
+                      date={key}
+                      header={
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelection(date);
+                            setDrawerOpen(true);
+                          }}
+                          className="text-secondary hover:text-foreground focus-visible:ring-completion-ring flex-1 rounded px-2 py-1 text-left text-xs outline-none focus-visible:ring-2"
+                        >
+                          {dayList.length
+                            ? `${done} / ${dayList.length} done`
+                            : "Open day"}
+                        </button>
+                      }
+                      items={dayList}
+                      api={dayItems}
                       className={cn(
-                        "border-t border-l",
-                        dateKey(date) === todayKey && "bg-calendar-accent/5",
+                        "group/cell min-w-0 border-l first:border-l-0",
+                        key === todayKey && "bg-calendar-accent/5",
                       )}
                     />
-                  ))}
-                </div>
-              ))}
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
@@ -368,13 +409,24 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
           </Button>
         )}
       </div>
-      <div className="bg-card rounded-xl border px-4 py-3">
-        <p className="text-sm font-medium">Your calendar starts here</p>
-        <p className="text-secondary mt-1 text-sm">
-          Medication, workouts, finances, and custom activities will appear here
-          once tracking is available.
+      {dayItems.error && !drawerOpen && (
+        <p role="alert" className="text-missed text-sm">
+          {dayItems.error}
         </p>
-      </div>
+      )}
+      {drawerOpen && (
+        <DayDrawer
+          key={selectedKey}
+          date={selectedKey}
+          label={fullDate(selected)}
+          items={dayItems.items
+            .filter((item) => item.date === selectedKey)
+            .sort((a, b) => a.position - b.position)}
+          note={dayItems.notes.find((note) => note.date === selectedKey)}
+          api={dayItems}
+          onClose={closeDrawer}
+        />
+      )}
       <p id="calendar-keyboard-help" className="text-muted text-xs leading-5">
         On a date: use arrow keys to move, Home / End for the week’s edges, and
         Page Up / Down for the previous or next {view}.

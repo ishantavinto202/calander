@@ -20,6 +20,26 @@
   --missed: #c63c32;
   --skipped: #d97706;
   --finance: #3f6f8f;
+  --cat-gym: #2563eb;
+  --cat-gym-text: #1e40af;
+  --cat-medication: #059669;
+  --cat-medication-text: #065f46;
+  --cat-habit: #7c3aed;
+  --cat-habit-text: #5b21b6;
+  --cat-task: #d97706;
+  --cat-task-text: #92400e;
+  --cat-skincare: #db2777;
+  --cat-skincare-text: #9d174d;
+  --cat-health: #dc2626;
+  --cat-health-text: #991b1b;
+  --cat-work: #475569;
+  --cat-work-text: #334155;
+  --cat-study: #0891b2;
+  --cat-study-text: #155e75;
+  --cat-finance: #65a30d;
+  --cat-finance-text: #3f6212;
+  --cat-other: #6b7280;
+  --cat-other-text: #374151;
 }
 
 .dark {
@@ -35,6 +55,26 @@
   --completion-ring: #a8c7fa;
   --medication-complete: #bfce76;
   --missed: #ff9b91;
+  --cat-gym: #60a5fa;
+  --cat-gym-text: #bfdbfe;
+  --cat-medication: #34d399;
+  --cat-medication-text: #a7f3d0;
+  --cat-habit: #a78bfa;
+  --cat-habit-text: #ddd6fe;
+  --cat-task: #fbbf24;
+  --cat-task-text: #fde68a;
+  --cat-skincare: #f472b6;
+  --cat-skincare-text: #fbcfe8;
+  --cat-health: #f87171;
+  --cat-health-text: #fecaca;
+  --cat-work: #94a3b8;
+  --cat-work-text: #e2e8f0;
+  --cat-study: #22d3ee;
+  --cat-study-text: #a5f3fc;
+  --cat-finance: #a3e635;
+  --cat-finance-text: #d9f99d;
+  --cat-other: #9ca3af;
+  --cat-other-text: #e5e7eb;
 }
 
 @theme inline {
@@ -55,6 +95,26 @@
   --color-missed: var(--missed);
   --color-skipped: var(--skipped);
   --color-finance: var(--finance);
+  --color-cat-gym: var(--cat-gym);
+  --color-cat-gym-text: var(--cat-gym-text);
+  --color-cat-medication: var(--cat-medication);
+  --color-cat-medication-text: var(--cat-medication-text);
+  --color-cat-habit: var(--cat-habit);
+  --color-cat-habit-text: var(--cat-habit-text);
+  --color-cat-task: var(--cat-task);
+  --color-cat-task-text: var(--cat-task-text);
+  --color-cat-skincare: var(--cat-skincare);
+  --color-cat-skincare-text: var(--cat-skincare-text);
+  --color-cat-health: var(--cat-health);
+  --color-cat-health-text: var(--cat-health-text);
+  --color-cat-work: var(--cat-work);
+  --color-cat-work-text: var(--cat-work-text);
+  --color-cat-study: var(--cat-study);
+  --color-cat-study-text: var(--cat-study-text);
+  --color-cat-finance: var(--cat-finance);
+  --color-cat-finance-text: var(--cat-finance-text);
+  --color-cat-other: var(--cat-other);
+  --color-cat-other-text: var(--cat-other-text);
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -78,4 +138,9 @@ body {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
