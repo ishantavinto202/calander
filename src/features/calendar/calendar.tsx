@@ -75,9 +75,11 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
     }
   }, [selectedKey, view]);
 
-  const closeDrawer = () => {
+  // Escape / ✕ return focus to the date; an outside click leaves focus
+  // wherever the user clicked.
+  const closeDrawer = (restoreFocus: boolean) => {
     setDrawerOpen(false);
-    focusDate.current = true;
+    if (restoreFocus) focusDate.current = true;
   };
 
   if (!todayKey)
@@ -173,9 +175,11 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
         }}
         onKeyDown={(event) => handleDateKey(event, date)}
         className={cn(
-          "focus-visible:ring-completion-ring hover:bg-elevated flex w-full flex-col items-center gap-1 p-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset sm:p-2",
-          monthCell && "flex-row items-center gap-1 px-1 py-0.5 sm:p-1",
-          isSelected && "bg-elevated",
+          "focus-visible:ring-completion-ring text-sm outline-none focus-visible:ring-2",
+          monthCell
+            ? "group/date flex items-center gap-1 rounded-full"
+            : "hover:bg-elevated flex w-full flex-col items-center gap-1 p-1 focus-visible:ring-inset sm:p-2",
+          !monthCell && isSelected && "bg-elevated",
           date.getMonth() !== selected.getMonth() &&
             view === "month" &&
             "text-muted",
@@ -193,6 +197,9 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
             isToday &&
               "bg-calendar-accent text-calendar-on-accent font-semibold",
             isSelected && !isToday && "ring-calendar-accent ring-1",
+            monthCell &&
+              !isToday &&
+              "group-hover/date:bg-elevated transition-colors",
           )}
         >
           {date.getDate()}
@@ -308,6 +315,10 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
                     key={key}
                     date={key}
                     header={dateButton(date, true)}
+                    onOpen={() => {
+                      setSelection(date);
+                      setDrawerOpen(true);
+                    }}
                     items={dayItems.items.filter((item) => item.date === key)}
                     api={dayItems}
                     className={cn(
@@ -375,6 +386,10 @@ export function Calendar({ preferences }: { preferences: Preferences }) {
                             : "Open day"}
                         </button>
                       }
+                      onOpen={() => {
+                        setSelection(date);
+                        setDrawerOpen(true);
+                      }}
                       items={dayList}
                       api={dayItems}
                       className={cn(

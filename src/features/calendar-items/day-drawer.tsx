@@ -30,7 +30,7 @@ export function DayDrawer({
   items: CalendarDayItem[];
   note: DayNote | undefined;
   api: DayItems;
-  onClose: () => void;
+  onClose: (restoreFocus: boolean) => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [title, setTitle] = useState("");
@@ -38,14 +38,32 @@ export function DayDrawer({
   const done = items.filter((item) => item.isCompleted).length;
   const allLocked = items.length > 0 && items.every((item) => item.isLocked);
 
+  const panelRef = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Focus the close button once, when the drawer opens.
   useEffect(() => {
     closeRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current(true);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!panelRef.current?.contains(event.target as Node))
+        onCloseRef.current(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -62,6 +80,7 @@ export function DayDrawer({
 
   return (
     <aside
+      ref={panelRef}
       role="dialog"
       aria-label={`Day focus: ${label}`}
       className="bg-card fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l shadow-xl sm:w-[26rem]"
@@ -73,7 +92,7 @@ export function DayDrawer({
             ref={closeRef}
             type="button"
             aria-label="Close day focus"
-            onClick={onClose}
+            onClick={() => onClose(true)}
             className="text-secondary hover:bg-elevated hover:text-foreground focus-visible:ring-completion-ring -mt-1 -mr-2 grid size-9 place-items-center rounded-lg outline-none focus-visible:ring-2"
           >
             <X className="size-5" aria-hidden="true" />

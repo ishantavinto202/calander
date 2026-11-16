@@ -40,6 +40,7 @@ export function ItemRow({
 
   return (
     <li
+      onClick={(event) => event.stopPropagation()}
       className={cn(
         "group/item flex w-full flex-wrap items-center gap-1.5 rounded-md border px-1.5 py-0.5",
         resolveCategory(item.category, categories).chip,
