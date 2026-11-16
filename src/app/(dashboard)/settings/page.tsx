@@ -1,7 +1,8 @@
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { logoutAction } from "@/features/auth/actions";
+import { LogoutButton } from "@/features/auth/components/auth-form";
+import { PreferencesForm } from "@/features/settings/preferences-form";
+import { preferencesSchema } from "@/features/settings/preferences";
 import { requireUser } from "@/server/current-user";
 
 export default async function SettingsPage() {
@@ -21,11 +22,7 @@ export default async function SettingsPage() {
               Authenticated account details.
             </p>
           </div>
-          <form action={logoutAction}>
-            <Button type="submit" variant="ghost" className="border">
-              Log out
-            </Button>
-          </form>
+          <LogoutButton />
         </div>
         <dl className="mt-8 grid gap-5 border-t pt-6 sm:grid-cols-2">
           <div>
@@ -37,14 +34,19 @@ export default async function SettingsPage() {
             <dd className="mt-1 font-medium break-all">{user.email}</dd>
           </div>
           <div>
-            <dt className="text-muted text-sm">Timezone</dt>
-            <dd className="text-secondary mt-1 font-medium">Not configured</dd>
-          </div>
-          <div>
-            <dt className="text-muted text-sm">Currency</dt>
-            <dd className="text-secondary mt-1 font-medium">Not configured</dd>
+            <dt className="text-muted text-sm">Email status</dt>
+            <dd className="text-secondary mt-1 font-medium">Verified</dd>
           </div>
         </dl>
+      </Card>
+      <Card className="mt-6 p-6 sm:p-8">
+        <h2 className="text-lg font-semibold">
+          Calendar and regional preferences
+        </h2>
+        <p className="text-secondary mt-1 text-sm">
+          Saved to your account and used across your devices.
+        </p>
+        <PreferencesForm initial={preferencesSchema.parse(user)} />
       </Card>
     </>
   );
