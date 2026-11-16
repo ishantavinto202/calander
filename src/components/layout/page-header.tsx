@@ -1,5 +1,3 @@
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-
 type PageHeaderProps = {
   title: string;
   description?: string;
@@ -18,7 +16,6 @@ export function PageHeader({ title, description }: PageHeaderProps) {
           </p>
         ) : null}
       </div>
-      <ThemeToggle />
     </header>
   );
 }

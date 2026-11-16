@@ -1,8 +1,8 @@
 import {
+  BarChart3,
   CalendarDays,
   CircleDollarSign,
   Dumbbell,
-  Lightbulb,
   Pill,
   Settings,
   Sun,
@@ -23,6 +23,6 @@ export const navigationItems: NavigationItem[] = [
   { href: "/medications", label: "Medications", icon: Pill },
   { href: "/gym", label: "Gym", icon: Dumbbell },
   { href: "/finance", label: "Finance", icon: CircleDollarSign },
-  { href: "/insights", label: "Insights", icon: Lightbulb },
+  { href: "/insights", label: "Insights", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
