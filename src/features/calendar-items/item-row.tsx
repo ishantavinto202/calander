@@ -34,7 +34,7 @@ export function ItemRow({
 
   const textClass = cn(
     "min-w-0 flex-1 truncate",
-    size === "compact" ? "text-xs" : "text-sm",
+    size === "compact" ? "text-sm sm:text-xs" : "text-sm",
     item.isCompleted && "line-through",
   );
 
@@ -42,7 +42,8 @@ export function ItemRow({
     <li
       onClick={(event) => event.stopPropagation()}
       className={cn(
-        "group/item flex w-full flex-wrap items-center gap-1.5 rounded-md border px-1.5 py-0.5",
+        "group/item flex w-full flex-wrap items-center gap-1.5 rounded-md border px-1.5",
+        size === "compact" ? "py-1.5 sm:py-0.5" : "py-1",
         resolveCategory(item.category, categories).chip,
         item.isCompleted && "opacity-70",
       )}
@@ -54,7 +55,7 @@ export function ItemRow({
           void update(item.id, { isCompleted: event.target.checked })
         }
         aria-label={`Mark “${item.title}” ${item.isCompleted ? "incomplete" : "complete"}`}
-        className="accent-calendar-accent focus-visible:ring-completion-ring size-3.5 shrink-0 rounded outline-none focus-visible:ring-2"
+        className="accent-calendar-accent focus-visible:ring-completion-ring size-4 shrink-0 rounded outline-none focus-visible:ring-2 sm:size-3.5"
       />
       {item.isLocked ? (
         <span className={textClass} title={item.title}>
@@ -90,7 +91,12 @@ export function ItemRow({
             ? "Locked – click to unlock"
             : "Unlocked – click to lock"
         }
-        className="focus-visible:ring-completion-ring grid size-5 shrink-0 place-items-center rounded opacity-70 outline-none hover:opacity-100 focus-visible:ring-2"
+        className={cn(
+          "focus-visible:ring-completion-ring grid size-5 shrink-0 place-items-center rounded opacity-70 outline-none hover:opacity-100 focus-visible:ring-2",
+          // On phones, unlocked chips give the lock's space to the title;
+          // locking is still available in the day card.
+          size === "compact" && !item.isLocked && "hidden sm:grid",
+        )}
       >
         {item.isLocked ? (
           <Lock className="size-3.5" aria-hidden="true" />

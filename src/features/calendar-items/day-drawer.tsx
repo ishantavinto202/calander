@@ -79,241 +79,255 @@ export function DayDrawer({
   }
 
   return (
-    <aside
-      ref={panelRef}
-      role="dialog"
-      aria-label={`Day focus: ${label}`}
-      className="bg-card fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l shadow-xl sm:w-[26rem]"
-    >
-      <header className="space-y-3 border-b p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold">{label}</h2>
-          <button
-            ref={closeRef}
-            type="button"
-            aria-label="Close day focus"
-            onClick={() => onClose(true)}
-            className="text-secondary hover:bg-elevated hover:text-foreground focus-visible:ring-completion-ring -mt-1 -mr-2 grid size-9 place-items-center rounded-lg outline-none focus-visible:ring-2"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-        <div>
-          <div className="text-secondary mb-1 flex justify-between text-xs">
-            <span>
-              {done} / {items.length} completed
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Completion"
-            aria-valuemin={0}
-            aria-valuemax={items.length}
-            aria-valuenow={done}
-            className="bg-elevated h-2 overflow-hidden rounded-full"
-          >
-            <div
-              className="bg-medication-gym-complete h-full transition-[width]"
-              style={{
-                width: items.length ? `${(done / items.length) * 100}%` : "0%",
-              }}
-            />
-          </div>
-        </div>
-      </header>
-
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
-        {api.error && (
-          <p
-            role="alert"
-            className="text-missed bg-elevated flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm"
-          >
-            {api.error}
+    <>
+      <div
+        aria-hidden="true"
+        className="bg-background/70 fixed inset-0 z-30 sm:hidden"
+      />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-label={`Day focus: ${label}`}
+        className="bg-card fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col rounded-t-2xl border-t shadow-xl sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:max-h-none sm:w-[26rem] sm:rounded-none sm:border-t-0 sm:border-l"
+      >
+        <div
+          aria-hidden="true"
+          className="bg-border mx-auto mt-2 h-1 w-10 shrink-0 rounded-full sm:hidden"
+        />
+        <header className="space-y-3 border-b p-4">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-lg font-semibold">{label}</h2>
             <button
+              ref={closeRef}
               type="button"
-              onClick={api.clearError}
-              className="underline"
+              aria-label="Close day focus"
+              onClick={() => onClose(true)}
+              className="text-secondary hover:bg-elevated hover:text-foreground focus-visible:ring-completion-ring -mt-1 -mr-2 grid size-9 place-items-center rounded-lg outline-none focus-visible:ring-2"
             >
-              Dismiss
+              <X className="size-5" aria-hidden="true" />
             </button>
-          </p>
-        )}
-        <section aria-label="Checklist" className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium">Checklist</h3>
-            {items.length > 0 && (
+          </div>
+          <div>
+            <div className="text-secondary mb-1 flex justify-between text-xs">
+              <span>
+                {done} / {items.length} completed
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Completion"
+              aria-valuemin={0}
+              aria-valuemax={items.length}
+              aria-valuenow={done}
+              className="bg-elevated h-2 overflow-hidden rounded-full"
+            >
+              <div
+                className="bg-medication-gym-complete h-full transition-[width]"
+                style={{
+                  width: items.length
+                    ? `${(done / items.length) * 100}%`
+                    : "0%",
+                }}
+              />
+            </div>
+          </div>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+          {api.error && (
+            <p
+              role="alert"
+              className="text-missed bg-elevated flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm"
+            >
+              {api.error}
               <button
                 type="button"
-                onClick={toggleAll}
-                className="text-secondary hover:text-foreground focus-visible:ring-completion-ring flex items-center gap-1 rounded text-xs outline-none focus-visible:ring-2"
+                onClick={api.clearError}
+                className="underline"
               >
-                {allLocked ? (
-                  <LockOpen className="size-3.5" aria-hidden="true" />
-                ) : (
-                  <Lock className="size-3.5" aria-hidden="true" />
-                )}
-                {allLocked ? "Unlock all" : "Lock all"}
+                Dismiss
               </button>
-            )}
-          </div>
-          {items.length === 0 && (
-            <p className="text-muted text-sm">Nothing planned for this day.</p>
+            </p>
           )}
-          <ul className="space-y-1">
-            {items.map((item, index) => (
-              <ItemRow
-                key={item.id}
-                item={item}
-                update={api.update}
-                categories={api.categories}
-                size="comfortable"
-                extra={
-                  <>
-                    <select
-                      aria-label={`Priority for “${item.title}”`}
-                      value={item.priority ?? ""}
-                      disabled={item.isLocked}
-                      onChange={(event) =>
-                        void api.update(item.id, {
-                          priority:
-                            (event.target
-                              .value as CalendarDayItem["priority"]) || null,
-                        })
-                      }
-                      className={selectClass}
-                    >
-                      <option value="">No priority</option>
-                      {itemPriorities.map((value) => (
-                        <option key={value} value={value}>
-                          {value}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label={`Category for “${item.title}”`}
-                      value={item.category}
-                      disabled={item.isLocked}
-                      onChange={(event) =>
-                        void api.update(item.id, {
-                          category: event.target
-                            .value as CalendarDayItem["category"],
-                        })
-                      }
-                      className={selectClass}
-                    >
-                      {api.categories.map((custom) => (
-                        <option key={custom.id} value={custom.id}>
-                          {custom.name}
-                        </option>
-                      ))}
-                      {itemCategories.map((value) => (
-                        <option key={value} value={value}>
-                          {categoryMeta[value].label}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="ml-auto flex items-center">
-                      <button
-                        type="button"
-                        aria-label={`Move “${item.title}” up`}
-                        disabled={index === 0}
-                        onClick={() => void api.move(date, item.id, -1)}
-                        className="text-muted hover:text-foreground focus-visible:ring-completion-ring grid size-6 place-items-center rounded outline-none focus-visible:ring-2 disabled:opacity-30"
-                      >
-                        <ArrowUp className="size-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Move “${item.title}” down`}
-                        disabled={index === items.length - 1}
-                        onClick={() => void api.move(date, item.id, 1)}
-                        className="text-muted hover:text-foreground focus-visible:ring-completion-ring grid size-6 place-items-center rounded outline-none focus-visible:ring-2 disabled:opacity-30"
-                      >
-                        <ArrowDown className="size-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Delete “${item.title}”`}
+          <section aria-label="Checklist" className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium">Checklist</h3>
+              {items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  className="text-secondary hover:text-foreground focus-visible:ring-completion-ring flex items-center gap-1 rounded text-xs outline-none focus-visible:ring-2"
+                >
+                  {allLocked ? (
+                    <LockOpen className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <Lock className="size-3.5" aria-hidden="true" />
+                  )}
+                  {allLocked ? "Unlock all" : "Lock all"}
+                </button>
+              )}
+            </div>
+            {items.length === 0 && (
+              <p className="text-muted text-sm">
+                Nothing planned for this day.
+              </p>
+            )}
+            <ul className="space-y-1">
+              {items.map((item, index) => (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  update={api.update}
+                  categories={api.categories}
+                  size="comfortable"
+                  extra={
+                    <>
+                      <select
+                        aria-label={`Priority for “${item.title}”`}
+                        value={item.priority ?? ""}
                         disabled={item.isLocked}
-                        onClick={() => void api.remove(item.id)}
-                        className="text-muted hover:text-missed focus-visible:ring-completion-ring grid size-6 place-items-center rounded outline-none focus-visible:ring-2 disabled:opacity-30"
+                        onChange={(event) =>
+                          void api.update(item.id, {
+                            priority:
+                              (event.target
+                                .value as CalendarDayItem["priority"]) || null,
+                          })
+                        }
+                        className={selectClass}
                       >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                      </button>
-                    </span>
-                  </>
-                }
-              />
-            ))}
-          </ul>
-          <form onSubmit={submit} className="space-y-2">
-            <div className="flex gap-2">
-              <label className="sr-only" htmlFor="drawer-new-item">
-                New item
-              </label>
-              <input
-                id="drawer-new-item"
-                value={title}
-                maxLength={120}
-                placeholder="Add an item and press Enter"
-                onChange={(event) => setTitle(event.target.value)}
-                className="bg-card focus-visible:ring-completion-ring h-10 min-w-0 flex-1 rounded-lg border px-3 text-sm outline-none focus-visible:ring-2"
-              />
-              <Button type="submit" disabled={!title.trim()}>
-                Add
-              </Button>
-            </div>
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="drawer-new-category"
-                className="text-secondary text-xs"
-              >
-                Category for new items
-              </label>
-              <select
-                id="drawer-new-category"
-                value={api.lastCategory}
-                onChange={(event) => api.setLastCategory(event.target.value)}
-                className={selectClass}
-              >
-                {api.categories.map((custom) => (
-                  <option key={custom.id} value={custom.id}>
-                    {custom.name}
-                  </option>
-                ))}
-                {itemCategories.map((value) => (
-                  <option key={value} value={value}>
-                    {categoryMeta[value].label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </form>
-        </section>
+                        <option value="">No priority</option>
+                        {itemPriorities.map((value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label={`Category for “${item.title}”`}
+                        value={item.category}
+                        disabled={item.isLocked}
+                        onChange={(event) =>
+                          void api.update(item.id, {
+                            category: event.target
+                              .value as CalendarDayItem["category"],
+                          })
+                        }
+                        className={selectClass}
+                      >
+                        {api.categories.map((custom) => (
+                          <option key={custom.id} value={custom.id}>
+                            {custom.name}
+                          </option>
+                        ))}
+                        {itemCategories.map((value) => (
+                          <option key={value} value={value}>
+                            {categoryMeta[value].label}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="ml-auto flex items-center">
+                        <button
+                          type="button"
+                          aria-label={`Move “${item.title}” up`}
+                          disabled={index === 0}
+                          onClick={() => void api.move(date, item.id, -1)}
+                          className="text-muted hover:text-foreground focus-visible:ring-completion-ring grid size-6 place-items-center rounded outline-none focus-visible:ring-2 disabled:opacity-30"
+                        >
+                          <ArrowUp className="size-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Move “${item.title}” down`}
+                          disabled={index === items.length - 1}
+                          onClick={() => void api.move(date, item.id, 1)}
+                          className="text-muted hover:text-foreground focus-visible:ring-completion-ring grid size-6 place-items-center rounded outline-none focus-visible:ring-2 disabled:opacity-30"
+                        >
+                          <ArrowDown className="size-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete “${item.title}”`}
+                          disabled={item.isLocked}
+                          onClick={() => void api.remove(item.id)}
+                          className="text-muted hover:text-missed focus-visible:ring-completion-ring grid size-6 place-items-center rounded outline-none focus-visible:ring-2 disabled:opacity-30"
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                        </button>
+                      </span>
+                    </>
+                  }
+                />
+              ))}
+            </ul>
+            <form onSubmit={submit} className="space-y-2">
+              <div className="flex gap-2">
+                <label className="sr-only" htmlFor="drawer-new-item">
+                  New item
+                </label>
+                <input
+                  id="drawer-new-item"
+                  value={title}
+                  maxLength={120}
+                  placeholder="Add an item and press Enter"
+                  onChange={(event) => setTitle(event.target.value)}
+                  className="bg-card focus-visible:ring-completion-ring h-10 min-w-0 flex-1 rounded-lg border px-3 text-sm outline-none focus-visible:ring-2"
+                />
+                <Button type="submit" disabled={!title.trim()}>
+                  Add
+                </Button>
+              </div>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="drawer-new-category"
+                  className="text-secondary text-xs"
+                >
+                  Category for new items
+                </label>
+                <select
+                  id="drawer-new-category"
+                  value={api.lastCategory}
+                  onChange={(event) => api.setLastCategory(event.target.value)}
+                  className={selectClass}
+                >
+                  {api.categories.map((custom) => (
+                    <option key={custom.id} value={custom.id}>
+                      {custom.name}
+                    </option>
+                  ))}
+                  {itemCategories.map((value) => (
+                    <option key={value} value={value}>
+                      {categoryMeta[value].label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </form>
+          </section>
 
-        <CategoryManager api={api} />
+          <CategoryManager api={api} />
 
-        <section aria-label="Day notes" className="space-y-2">
-          <h3 className="text-sm font-medium">
-            <label htmlFor="drawer-note">Notes</label>
-          </h3>
-          <textarea
-            id="drawer-note"
-            key={date}
-            rows={5}
-            maxLength={5000}
-            value={noteDraft ?? note?.body ?? ""}
-            placeholder="Scratchpad for this day…"
-            onChange={(event) => setNoteDraft(event.target.value)}
-            onBlur={() => {
-              if (noteDraft !== null && noteDraft !== (note?.body ?? ""))
-                void api.saveNote(date, noteDraft);
-              setNoteDraft(null);
-            }}
-            className="bg-card focus-visible:ring-completion-ring w-full resize-y rounded-lg border p-3 text-sm outline-none focus-visible:ring-2"
-          />
-        </section>
-      </div>
-    </aside>
+          <section aria-label="Day notes" className="space-y-2">
+            <h3 className="text-sm font-medium">
+              <label htmlFor="drawer-note">Notes</label>
+            </h3>
+            <textarea
+              id="drawer-note"
+              key={date}
+              rows={5}
+              maxLength={5000}
+              value={noteDraft ?? note?.body ?? ""}
+              placeholder="Scratchpad for this day…"
+              onChange={(event) => setNoteDraft(event.target.value)}
+              onBlur={() => {
+                if (noteDraft !== null && noteDraft !== (note?.body ?? ""))
+                  void api.saveNote(date, noteDraft);
+                setNoteDraft(null);
+              }}
+              className="bg-card focus-visible:ring-completion-ring w-full resize-y rounded-lg border p-3 text-sm outline-none focus-visible:ring-2"
+            />
+          </section>
+        </div>
+      </aside>
+    </>
   );
 }
